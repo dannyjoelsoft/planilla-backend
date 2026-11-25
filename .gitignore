@@ -1,3 +1,34 @@
+# Dependencias y build
+node_modules/
 dist/
-/storage/
 *.tsbuildinfo
+coverage/
+
+# Archivos subidos en desarrollo local (STORAGE_ROOT)
+/storage/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Logs y temporales
+*.log
+npm-debug.log*
+*.tmp
+*.swp
+*.bak
+
+# Credenciales
+**/.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Sistema operativo / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
