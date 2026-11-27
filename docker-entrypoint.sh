@@ -7,7 +7,7 @@ until npx prisma migrate deploy; do
     echo "No se pudo aplicar las migraciones."
     exit 1
   fi
-  echo "Esperando PostgreSQL..."
+  echo "Esperando SQL Server..."
   sleep 2
 done
 node prisma/seed.js

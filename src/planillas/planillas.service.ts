@@ -60,20 +60,20 @@ export class PlanillasService {
     if (q) {
       and.push({
         OR: [
-          { serie: { contains: q, mode: 'insensitive' } },
-          { numero: { contains: q, mode: 'insensitive' } },
-          { userNombre: { contains: q, mode: 'insensitive' } },
-          { userDni: { contains: q, mode: 'insensitive' } },
-          { areaNombre: { contains: q, mode: 'insensitive' } },
-          { areaId: { contains: q, mode: 'insensitive' } },
+          { serie: { contains: q } },
+          { numero: { contains: q } },
+          { userNombre: { contains: q } },
+          { userDni: { contains: q } },
+          { areaNombre: { contains: q } },
+          { areaId: { contains: q } },
           {
             lineas: {
               some: {
                 OR: [
-                  { destino: { contains: q, mode: 'insensitive' } },
-                  { motivo: { contains: q, mode: 'insensitive' } },
-                  { proyecto: { contains: q, mode: 'insensitive' } },
-                  { pc: { contains: q, mode: 'insensitive' } },
+                  { destino: { contains: q } },
+                  { motivo: { contains: q } },
+                  { proyecto: { contains: q } },
+                  { pc: { contains: q } },
                 ],
               },
             },
@@ -112,7 +112,7 @@ export class PlanillasService {
     const nuevo = lineas.reduce((sum, linea) => sum + cents(linea.monto), 0);
 
     const created = await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${fullUser.dni})::bigint)`;
+      await tx.$executeRaw`EXEC sp_getapplock @Resource = ${fullUser.dni}, @LockMode = 'Exclusive', @LockOwner = 'Transaction'`;
       const gastado = await this.gastado(tx, fullUser.dni, fecha);
       if (gastado + nuevo > TOPE_SOLES * 100) {
         throw new BadRequestException(`Con este monto superas el tope de S/ ${TOPE_SOLES.toFixed(2)} para este día.`);
@@ -197,7 +197,7 @@ export class PlanillasService {
     const fecha = dto.fechaEmision ? this.fecha(dto.fechaEmision) : planilla.fechaEmision;
     const monto = dto.monto != null ? new Prisma.Decimal(dto.monto.toFixed(2)) : linea.monto;
     await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${planilla.userDni})::bigint)`;
+      await tx.$executeRaw`EXEC sp_getapplock @Resource = ${planilla.userDni}, @LockMode = 'Exclusive', @LockOwner = 'Transaction'`;
       const gastado = await this.gastado(tx, planilla.userDni, fecha, lineaId);
       if (gastado + cents(monto) > TOPE_SOLES * 100) {
         throw new BadRequestException(`Con este monto superas el tope de S/ ${TOPE_SOLES.toFixed(2)} para este día.`);

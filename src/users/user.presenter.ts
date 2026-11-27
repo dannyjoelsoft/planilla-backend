@@ -5,6 +5,17 @@ type UserWithRelations = User & {
   area: Area | null;
 };
 
+export function parseList(val: string | string[] | null | undefined): string[] {
+  if (!val) return [];
+  if (Array.isArray(val)) return val;
+  try {
+    const parsed = JSON.parse(val);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export function presentUser(user: User) {
   return {
     id: user.id,
@@ -16,9 +27,9 @@ export function presentUser(user: User) {
     empresaId: user.empresaId,
     areaId: user.areaId,
     proyDef: user.proyDef,
-    proyectos: user.proyectos,
-    emailTo: user.emailTo,
-    emailCc: user.emailCc,
+    proyectos: parseList(user.proyectos),
+    emailTo: parseList(user.emailTo),
+    emailCc: parseList(user.emailCc),
     bank: user.bank,
     accountNumber: user.accountNumber,
     currency: user.currency,

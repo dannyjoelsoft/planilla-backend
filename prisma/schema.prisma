@@ -3,13 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlserver"
   url      = env("DATABASE_URL")
-}
-
-enum Rol {
-  ADMIN
-  USUARIO
 }
 
 model User {
@@ -19,15 +14,15 @@ model User {
   nombres        String
   apellidos      String
   dni            String    @unique
-  rol            Rol       @default(USUARIO)
+  rol            String    @default("USUARIO")
   empresaId      String?
   empresa        Empresa?  @relation(fields: [empresaId], references: [id])
   areaId         String?
   area           Area?     @relation("Miembros", fields: [areaId], references: [id])
   proyDef        String    @default("")
-  proyectos      String[]
-  emailTo        String[]
-  emailCc        String[]
+  proyectos      String    @default("[]")
+  emailTo        String    @default("[]")
+  emailCc        String    @default("[]")
   bank           String    @default("BCP")
   accountNumber  String    @default("")
   currency       String    @default("SOLES")
@@ -73,9 +68,9 @@ model Area {
   id              String   @id
   nombre          String
   approverId      String?
-  approver        User?    @relation("Aprobador", fields: [approverId], references: [id])
-  allowedPrefixes String[]
-  allowedIds      String[]
+  approver        User?    @relation("Aprobador", fields: [approverId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  allowedPrefixes String   @default("[]")
+  allowedIds      String   @default("[]")
   miembros        User[]   @relation("Miembros")
 
   @@map("areas")
@@ -108,7 +103,7 @@ model Planilla {
   fechaEmision  DateTime @db.Date
   fechaRegistro DateTime @default(now())
   userId        String
-  user          User     @relation(fields: [userId], references: [id])
+  user          User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   userDni       String
   userNombre    String
   areaId        String   @default("")
@@ -154,7 +149,7 @@ model Comprobante {
   originalName   String
   storagePath    String
   uploadedById   String
-  uploadedBy     User     @relation(fields: [uploadedById], references: [id])
+  uploadedBy     User     @relation(fields: [uploadedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
   uploadedByName String
   uploadedAt     DateTime @default(now())
 

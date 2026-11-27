@@ -1,19 +1,22 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Area, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AreaDto, UpdateAreaDto } from './dto/area.dto';
+import { parseList } from '../users/user.presenter';
 
 @Injectable()
 export class AreasService {
   constructor(private readonly prisma: PrismaService) {}
 
-  list() {
-    return this.prisma.area.findMany({ orderBy: { nombre: 'asc' } });
+  async list() {
+    const areas = await this.prisma.area.findMany({ orderBy: { nombre: 'asc' } });
+    return areas.map((area) => this.presentArea(area));
   }
 
   async create(dto: AreaDto) {
     try {
-      return await this.prisma.area.create({ data: this.data(dto.id, dto) });
+      const area = await this.prisma.area.create({ data: this.data(dto.id, dto) });
+      return this.presentArea(area);
     } catch (error) {
       this.rethrow(error);
     }
@@ -22,7 +25,8 @@ export class AreasService {
   async update(id: string, dto: UpdateAreaDto) {
     await this.ensure(id);
     try {
-      return await this.prisma.area.update({ where: { id }, data: this.data(id, dto) });
+      const area = await this.prisma.area.update({ where: { id }, data: this.data(id, dto) });
+      return this.presentArea(area);
     } catch (error) {
       this.rethrow(error);
     }
@@ -38,14 +42,26 @@ export class AreasService {
     return { ok: true };
   }
 
+  private presentArea(area: Area) {
+    return {
+      id: area.id,
+      nombre: area.nombre,
+      approverId: area.approverId,
+      allowedPrefixes: parseList(area.allowedPrefixes),
+      allowedIds: parseList(area.allowedIds),
+    };
+  }
+
   private data(id: string, dto: AreaDto | UpdateAreaDto) {
     const approver = 'approverId' in dto ? dto.approverId : undefined;
+    const prefixes = (dto.allowedPrefixes ?? []).map((item) => item.trim()).filter(Boolean);
+    const ids = (dto.allowedIds ?? []).map((item) => item.trim()).filter(Boolean);
     return {
       id,
       nombre: dto.nombre.trim(),
       approverId: approver == null || approver.trim() === '' ? null : approver.trim(),
-      allowedPrefixes: (dto.allowedPrefixes ?? []).map((item) => item.trim()).filter(Boolean),
-      allowedIds: (dto.allowedIds ?? []).map((item) => item.trim()).filter(Boolean),
+      allowedPrefixes: JSON.stringify(prefixes),
+      allowedIds: JSON.stringify(ids),
     };
   }
 

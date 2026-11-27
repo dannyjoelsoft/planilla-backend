@@ -169,8 +169,9 @@ export class UsersService {
     return trimmed ? trimmed : null;
   }
 
-  private cleanList(values: string[] | undefined) {
-    return (values ?? []).map((item) => item.trim()).filter(Boolean);
+  private cleanList(values: string[] | undefined): string {
+    const list = (values ?? []).map((item) => item.trim()).filter(Boolean);
+    return JSON.stringify(list);
   }
 
   private rethrowUnique(error: unknown): never {
