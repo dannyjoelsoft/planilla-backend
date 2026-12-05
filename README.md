@@ -18,7 +18,7 @@ API REST de **Planilla Web**, el sistema interno de planillas de movilidad. Cons
 | Auth | Passport JWT (cookies httpOnly) y refresh tokens rotativos |
 | ORM | Prisma 5 |
 | Base de datos | Microsoft SQL Server 2022 / Azure SQL Database |
-| Archivos | Filesystem local en `STORAGE_ROOT` |
+| Archivos | Filesystem en `STORAGE_ROOT` (local o Azure Files montado en `/data/storage` en Azure Container Apps) |
 
 ## Desarrollo local
 
@@ -66,6 +66,18 @@ docker build -t planilla-api .
 ```
 
 Al arrancar, el contenedor ejecuta `docker-entrypoint.sh`: aplica `npx prisma migrate deploy` (con reintentos mientras espera a SQL Server), corre el seed y luego `node dist/main.js`.
+
+## Almacenamiento de archivos (`STORAGE_ROOT`)
+
+Todos los archivos binarios se gestionan mediante `StorageService` bajo `STORAGE_ROOT` (en Azure Container Apps apunta al volumen Azure Files `storage` montado en `/data/storage`):
+
+| Carpeta | Contenido |
+|---|---|
+| `planillas/{userId}/{serie}-{numero}.pdf` | PDFs generados de cada planilla de movilidad |
+| `comprobantes/{userId}/{serie}-{numero}/...` | Comprobantes adjuntos a planillas pagadas |
+| `firmas/{userId}.png` | Rúbricas digitales de los usuarios |
+| `consentimientos/{userId}.pdf` | PDFs de consentimiento de firma electrónica |
+| `logos/{empresaId}.{ext}` | Logos de empresas (PNG, JPG o WEBP) |
 
 ## Modelo de datos y roles
 
