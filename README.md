@@ -36,7 +36,7 @@ npm run seed
 npm run start:dev
 ```
 
-La API queda en `http://localhost:3001/api` y el health check en `GET /api/health`.
+La API queda en `http://localhost:3001/api/v1` y el health check en `GET /api/v1/health`.
 
 ## Variables de entorno
 
