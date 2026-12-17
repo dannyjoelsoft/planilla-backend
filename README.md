@@ -65,7 +65,22 @@ npm run seed             # crea el admin por defecto
 docker build -t planilla-api .
 ```
 
-Al arrancar, el contenedor ejecuta `docker-entrypoint.sh`: aplica `npx prisma migrate deploy` (con reintentos mientras espera a SQL Server), corre el seed y luego `node dist/main.js`.
+Al arrancar, el contenedor ejecuta `docker-entrypoint.sh`: aplica `./node_modules/.bin/prisma migrate deploy` (con reintentos mientras espera a SQL Server), corre el seed y luego `exec node dist/main.js`.
+
+## CI/CD (GitHub Actions -> ACR y Container Apps)
+
+El workflow [.github/workflows/docker-acr.yml](.github/workflows/docker-acr.yml) compila la imagen multi-stage (`linux/amd64`), la publica en el Azure Container Registry configurado en `planilla-terraform/bootstrap/` y actualiza el Container App correspondiente:
+
+| Evento | Imagen en ACR | Tags | Despliegue en ACA |
+|---|---|---|---|
+| `pull_request` -> `main` | Solo validación de build (`push: false`) | — | No |
+| `push` -> `main` | `acrplanillawestcentralus.azurecr.io/planilla-api-dev` | `latest`, `sha-<7>` | Sí (`ca-planilla-api-dev`) |
+| `workflow_dispatch` | `acrplanillawestcentralus.azurecr.io/planilla-api-<env>` (`dev`, `qa`, `prd`) | `latest`, `sha-<7>` + `tag` opcional | Opcional (`desplegar: true` por defecto) |
+
+### Configuración requerida en GitHub y Azure
+- **Secreto requerido:** `AZURE_CREDENTIALS_PLANILLA` en **Settings -> Secrets and variables -> Actions** (mismo JSON del Service Principal usado en `planilla-terraform`, con rol **`AcrPush`** sobre `acrplanillawestcentralus` y **`Contributor`** sobre `rg-planilla-westcentralus`).
+- **Variables opcionales:** `ACR_NAME` (por defecto `acrplanillawestcentralus`) y `AZURE_RESOURCE_GROUP` (por defecto `rg-planilla-westcentralus`).
+- **Prerrequisito:** para el despliegue automático (`desplegar: true`), `bootstrap/` y `envs/<env>/` deben haber sido aplicados previamente en Azure. Si solo deseas subir la imagen antes de aplicar Terraform, ejecuta el workflow manualmente con `desplegar` desmarcado.
 
 ## Almacenamiento de archivos (`STORAGE_ROOT`)
 

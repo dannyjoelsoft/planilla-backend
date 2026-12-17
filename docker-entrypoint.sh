@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 i=0
-until npx prisma migrate deploy; do
+until ./node_modules/.bin/prisma migrate deploy; do
   i=$((i + 1))
   if [ "$i" -gt 30 ]; then
     echo "No se pudo aplicar las migraciones."
@@ -11,4 +11,4 @@ until npx prisma migrate deploy; do
   sleep 2
 done
 node prisma/seed.js
-node dist/main.js
+exec node dist/main.js
